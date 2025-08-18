@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
@@ -18,15 +19,11 @@ export default function Index() {
     <header className="sticky top-0 z-50 bg-white shadow">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <Link href="/" className="text-2xl font-bold text-red-600">
-              TSS
-            </Link>
-          </div>
-
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
+            <Link href="#" >  
+              <i className="fa-solid fa-bars"></i>
+            </Link>
             {categories.map(({ name, path }) => (
               <Link
                 key={path}
@@ -42,6 +39,14 @@ export default function Index() {
             ))}
           </nav>
 
+          {/* Logo */}
+          <div className="flex-shrink-0">
+            <Link href="/" className="text-2xl font-bold text-red-600">
+              <Image src="/non-member-logo2.gif" alt="logo" width={85} height={54}/>
+            </Link>
+          </div>
+
+  
           {/* Search + Icons */}
           <div className="hidden md:flex items-center space-x-4">
             <input
