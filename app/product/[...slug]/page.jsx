@@ -8,14 +8,17 @@ import ProductDetail from '../ProductDetail';
 const graphQLClient = new GraphQLClient('https://dev-nuwardrobe.pantheonsite.io/graphql');
 
 export default async function ProductPage({ params }) {
-  const slug = params?.slug[0]
-    console.log(slug)
-      const data = await graphQLClient.request(GET_PRODUCT, { slug: ["cotton-linen-pants-nomad-valhalla"] });
-      console.log(data)
-      const product = data?.products?.nodes?.[0]
-//   const product = await fetchProductBySlug(slug)
-// 
-//   if (!product) return notFound()
+  // Await params before accessing its properties
+  const slugArray = await params?.slug;
+  const slug = slugArray?.[0];
+  console.log('Product slug:', slug);
+  
+  const data = await graphQLClient.request(GET_PRODUCT, { slug: [slug] });
+  console.log('Product data:', data)
+  
+  const product = data?.products?.nodes?.[0]
+  
+  if (!product) return notFound()
 
   return (
     <>

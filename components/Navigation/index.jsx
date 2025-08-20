@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation';
 import { useState } from 'react'
 import { FaHeart, FaShoppingBag, FaUser, FaBars, FaTimes } from 'react-icons/fa'
 
@@ -14,6 +14,13 @@ const categories = [
 export default function Index() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // const handleLogin = (e) => {
+  //   e.preventDefault();
+  //   console.log(pathname)
+
+ 
+  // };
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow">
@@ -56,7 +63,7 @@ export default function Index() {
             />
             <FaHeart className="text-gray-600 hover:text-red-600 cursor-pointer" />
             <FaShoppingBag className="text-gray-600 hover:text-red-600 cursor-pointer" />
-            <FaUser className="text-gray-600 hover:text-red-600 cursor-pointer" />
+            <Link href={`/auth/login?redirect=${pathname}`}><FaUser className="text-gray-600 hover:text-red-600 cursor-pointer" /></Link>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -98,9 +105,9 @@ export default function Index() {
           <div className="flex justify-around text-xl text-gray-700">
             <FaHeart className="hover:text-red-600" />
             <FaShoppingBag className="hover:text-red-600" />
-            <FaUser className="hover:text-red-600" />
+            <Link href='/auth/login'><FaUser className="hover:text-red-600" /></Link>
           </div>
-        </div>
+        </div>  
       )}
     </header>
   )

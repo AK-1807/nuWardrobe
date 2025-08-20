@@ -1,8 +1,15 @@
+"use client"
+import {useState} from 'react'
 import Image from 'next/image'
+import BuyAndCartBtn from './BuyAndCartBtn'
 
-export default async function ProductDetail({pd}) {
-  
 
+export default function ProductDetail({pd}) {
+  const [quantity, setQuantity] = useState(1)
+  const handleChange = (e) => {
+    const newValue = parseInt(e.target.value, 10) || 1;
+    setQuantity(newValue);
+  };
   return (
     <section className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
       {/* Image Gallery */}
@@ -25,7 +32,6 @@ export default async function ProductDetail({pd}) {
       <div>
         {/* Breadcrumbs */}
        
-
         <h1 className="text-2xl lg:text-3xl font-bold mb-2">{pd?.name}</h1>
 
         <div className="mb-4">
@@ -70,17 +76,21 @@ export default async function ProductDetail({pd}) {
             min="1"
             defaultValue="1"
             className="border rounded px-3 py-2 w-20"
+            onChange={handleChange}
           />
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-4">
-          <button className="bg-red-600 text-white px-6 py-3 rounded-md hover:bg-red-700 transition">
-            Add to Cart
-          </button>
-          <button className="bg-gray-200 text-gray-800 px-6 py-3 rounded-md hover:bg-gray-300 transition">
-            Buy Now
-          </button>
+        <BuyAndCartBtn 
+          pId={pd.productId} 
+          q={quantity} 
+          variationId={pd.variations?.nodes?.[0]?.databaseId || null} 
+        />
+        {/* Debug info */}
+        <div className="mt-4 text-xs text-gray-500">
+          <p>Product ID: {pd.productId}</p>
+          <p>Variation ID: {pd.variations?.nodes?.[0]?.databaseId || 'None'}</p>
+          <p>Product Type: {pd.__typename}</p>
         </div>
 
         {/* Additional Info */}
