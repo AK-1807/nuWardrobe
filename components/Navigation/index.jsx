@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation';
 import { useState } from 'react'
 import { FaHeart, FaShoppingBag, FaUser, FaBars, FaTimes } from 'react-icons/fa'
+import useUser from '../../hooks/useUser';
 
 const categories = [
   { name: 'Men', path: '/men' },
@@ -14,13 +15,9 @@ const categories = [
 export default function Index() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  // const handleLogin = (e) => {
-  //   e.preventDefault();
-  //   console.log(pathname)
-
- 
-  // };
+  const user = useUser();
+  
+  console.log(user)
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow">
@@ -56,14 +53,23 @@ export default function Index() {
   
           {/* Search + Icons */}
           <div className="hidden md:flex items-center space-x-4">
-            <input
-              type="text"
-              placeholder="Search"
-              className="px-3 py-1 border border-gray-300 rounded-md text-sm w-48"
-            />
-            <FaHeart className="text-gray-600 hover:text-red-600 cursor-pointer" />
-            <FaShoppingBag className="text-gray-600 hover:text-red-600 cursor-pointer" />
-            <Link href={`/auth/login?redirect=${pathname}`}><FaUser className="text-gray-600 hover:text-red-600 cursor-pointer" /></Link>
+            <div>
+              <input
+                type="text"
+                placeholder="Search"
+                className="px-3 py-1 border border-gray-300 rounded-md text-sm w-48"
+              />
+            </div>
+            <div>
+              <FaHeart className="text-gray-600 hover:text-red-600 cursor-pointer" />
+            </div>
+            <div><FaShoppingBag className="text-gray-600 hover:text-red-600 cursor-pointer" /></div>
+            <div className="flex flex-wrap justify-center">
+              <Link href={`${user ? '/dashboard' :`/auth/login?redirect=${pathname}`}`}><FaUser className="text-gray-600 hover:text-red-600 cursor-pointer" /></Link>
+              {
+                user? ( <span className='block w-full text-center text-[12px] font-[800]'>Welcome, {user.name}</span>) : ""
+              }
+            </div>
           </div>
 
           {/* Mobile Menu Toggle */}

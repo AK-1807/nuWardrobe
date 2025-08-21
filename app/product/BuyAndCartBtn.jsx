@@ -9,9 +9,38 @@ export default function BuyAndCartBtn({ pId, q, variationId }) {
   const [cartCount, setCartCount] = useState(0);
 
 
-  const handleAddToCart = () => {
-   
+  const handleAddToCart = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+    const res = await fetch('https://dev-nuwardrobe.pantheonsite.io/wp-json/custom/v1/add-to-cart', {
+      method: 'POST',
+      credentials: 'include', // <== crucial
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        product_id: pId,
+        quantity: q || 1,
+        variation_id: variationId || 0,
+      }),
+    });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setCartCount(data.cart_count);
+      } else {
+        setError(data.message || "Something went wrong");
+      }
+    } catch (err) {
+      setError("Failed to add to cart");
+    } finally {
+      setLoading(false);
+    }
   };
+
 
   const handleBuyNow = () => {
  

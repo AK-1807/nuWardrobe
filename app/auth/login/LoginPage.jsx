@@ -10,10 +10,7 @@ export default function LoginPage() {
   const [message, setMessage] = useState('');
   const searchParams = useSearchParams();
   const router = useRouter();
-  // const handleLogin = (e) => {//wp-json/jwt-auth/v1/token
-  //   e.preventDefault();
-  //   console.log('Login:', { email, password });
-  // };
+  
    const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -27,13 +24,18 @@ export default function LoginPage() {
     });
 
     const data = await res.json();
-    
+    console.log(data)
     if (res.ok) {
-      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify({
+        token: data.token,
+        email: data.user_email,
+        name: data.user_display_name,
+      }));
       setMessage('Login successful!');
       console.log(searchParams)
       const redirectPath = searchParams.get('redirect') || '/';
-      router.push(redirectPath);
+      // router.push(redirectPath);
+      window.location.href = redirectPath
     } else {
       setMessage(data.message || 'Login failed');
     }
