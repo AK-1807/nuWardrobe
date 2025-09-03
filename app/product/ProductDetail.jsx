@@ -15,11 +15,22 @@ export default function ProductDetail({pd}) {
       {/* Image Gallery */}
       <div>
         <div className="mt-4 flex flex-wrap space-x-2 ">
-          {pd.galleryImages.nodes.map((img, idx) => (
+          {/* {pd.galleryImages.nodes.map((img, idx) => (
             <Image
               key={idx}
               src={`https://dev-nuwardrobe.pantheonsite.io/${img.filePath}`}
               alt={img.altText}
+              width={400}
+              height={400}
+              className="object-cover !mr-0 rounded border hover:border-gray-400 cursor-pointer"
+            />
+          ))} */}
+          
+          {pd.images.map((img, idx) => (
+            <Image
+              key={idx}
+              src={`${img.src}`}
+              alt={img.alt}
               width={400}
               height={400}
               className="object-cover !mr-0 rounded border hover:border-gray-400 cursor-pointer"
@@ -79,10 +90,11 @@ export default function ProductDetail({pd}) {
             onChange={handleChange}
           />
         </div>
-
+        {console.log(pd)}
         {/* Action Buttons */}
         <BuyAndCartBtn 
-          pId={pd.productId} 
+          // pId={pd.productId} 
+          pId={pd.id} 
           q={quantity} 
           variationId={pd.variations?.nodes?.[0]?.databaseId || null} 
         />

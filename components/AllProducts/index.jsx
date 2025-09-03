@@ -10,7 +10,7 @@ const graphQLClient = new GraphQLClient('https://dev-nuwardrobe.pantheonsite.io/
 export default async function Index() {
      const data = await graphQLClient.request(GET_PRODUCTS);
       const products = data?.products?.nodes
-      console.log(products)
+      // console.log(products)
 
   return (
     <>

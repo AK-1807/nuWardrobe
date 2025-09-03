@@ -1,51 +1,75 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import useUser from '../../hooks/useUser';
+
 
 export default function BuyAndCartBtn({ pId, q, variationId }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [cartCount, setCartCount] = useState(0);
+  const user = useUser();
+
+  console.log(pId, q)
+  const API_BASE = "https://dev-nuwardrobe.pantheonsite.io/wp-json/wc/store";
 
 
+
+
+  async function initCartSession() {
+    const res = await fetch("/api/cart/session");
+    return res.json(); // { token, nonce }
+  }
+
+  async function initWooSession() {
+    const res = await fetch("https://dev-nuwardrobe.pantheonsite.io/wp-json/custom/v1/session", {
+      credentials: "include",
+    });
+    const { nonce } = await res.json();
+    return nonce;
+  }
+
+  async function getStoreNonce() {
+    const res = await fetch("https://dev-nuwardrobe.pantheonsite.io/wp-json/custom/v1/nonce");
+    const { nonce } = await res.json();
+    return nonce;
+  }
+ 
   const handleAddToCart = async () => {
-    setLoading(true);
-    setError(null);
+     const { token, nonce } = await initCartSession();
 
-    try {
-    const res = await fetch('https://dev-nuwardrobe.pantheonsite.io/wp-json/custom/v1/add-to-cart', {
-      method: 'POST',
-      credentials: 'include', // <== crucial
-      headers: {
-        'Content-Type': 'application/json',
-      },
+    const res = await fetch("/api/cart/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        product_id: pId,
-        quantity: q || 1,
-        variation_id: variationId || 0,
+        token,
+        nonce,
+        id: pId,
+        quantity: q,
       }),
     });
 
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        setCartCount(data.cart_count);
-      } else {
-        setError(data.message || "Something went wrong");
-      }
-    } catch (err) {
-      setError("Failed to add to cart");
-    } finally {
-      setLoading(false);
-    }
+    const cart = await res.json();
+    console.log("Cart updated:", cart);
   };
+  // const handleAddToCart = async() =>{
+  //   const res = await fetch("https://dev-nuwardrobe.pantheonsite.io/wp-json/headless/v1/add-to-cart", {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({ product_id: pId, quantity: q })
+  //   });
 
+  //   const data = await res.json();
+  //   console.log(data);
 
-  const handleBuyNow = () => {
- 
+  // }
+
+  const handleBuyNow = async () => {
+    await handleAddToCart();
+    router.push("/checkout"); 
   };
-
+  
   return (
     <>
       <div className="flex flex-wrap gap-4">

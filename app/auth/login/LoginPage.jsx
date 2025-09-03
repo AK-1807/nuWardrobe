@@ -24,7 +24,7 @@ export default function LoginPage() {
     });
 
     const data = await res.json();
-    console.log(data)
+    // console.log(data)
     if (res.ok) {
       localStorage.setItem('user', JSON.stringify({
         token: data.token,
@@ -32,7 +32,7 @@ export default function LoginPage() {
         name: data.user_display_name,
       }));
       setMessage('Login successful!');
-      console.log(searchParams)
+      // console.log(searchParams)
       const redirectPath = searchParams.get('redirect') || '/';
       // router.push(redirectPath);
       window.location.href = redirectPath

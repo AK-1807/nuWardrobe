@@ -3,6 +3,7 @@ import "./globals.css";
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import Navigation from "../components/Navigation"
 import { ApolloWrapper } from "../lib/apollo-client"
+// import CartProvider from "@/providers/CartContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,7 @@ export default function RootLayout({ children }) {
       >
         <ApolloWrapper>
           <Navigation />  
-          {children}
+            {children}
         </ApolloWrapper>
       </body>
     </html>

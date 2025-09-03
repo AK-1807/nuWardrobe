@@ -17,7 +17,6 @@ export default function Index() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const user = useUser();
   
-  console.log(user)
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow">
@@ -63,7 +62,7 @@ export default function Index() {
             <div>
               <FaHeart className="text-gray-600 hover:text-red-600 cursor-pointer" />
             </div>
-            <div><FaShoppingBag className="text-gray-600 hover:text-red-600 cursor-pointer" /></div>
+            <div><Link href="/cart"><FaShoppingBag className="text-gray-600 hover:text-red-600 cursor-pointer" /></Link></div>
             <div className="flex flex-wrap justify-center">
               <Link href={`${user ? '/dashboard' :`/auth/login?redirect=${pathname}`}`}><FaUser className="text-gray-600 hover:text-red-600 cursor-pointer" /></Link>
               {

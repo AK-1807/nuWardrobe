@@ -11,14 +11,23 @@ export default async function ProductPage({ params }) {
   // Await params before accessing its properties
   const slugArray = await params?.slug;
   const slug = slugArray?.[0];
-  console.log('Product slug:', slug);
   
-  const data = await graphQLClient.request(GET_PRODUCT, { slug: [slug] });
-  console.log('Product data:', data)
+  // const data = await graphQLClient.request(GET_PRODUCT, { slug: [slug] });
+
+  const res = await fetch('https://dev-nuwardrobe.pantheonsite.io/wp-json/wc/v3/products',{
+    headers : {
+      Authorization: `Basic ${Buffer.from(
+        `${process.env.NEXT_PUBLIC_WOOCOMMERCE_CONSUMER_KEY}:${process.env.NEXT_PUBLIC_WOOCOMMERCE_CONSUMER_SECRET}`
+      ).toString('base64')}`,
+    },
+  })
+  const resp = await res.json();
+  console.log(resp)
   
-  const product = data?.products?.nodes?.[0]
+  // const product = data?.products?.nodes?.[0]
+  const product = resp[0]
   
-  if (!product) return notFound()
+  // if (!product) return notFound()
 
   return (
     <>

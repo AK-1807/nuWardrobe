@@ -1,100 +1,53 @@
-import React from 'react'
-import { GraphQLClient } from 'graphql-request';
-import { GET_CART} from '../../lib/cart';
-import Image from 'next/image';
-import Link from 'next/link';
+"use client";
 
-const graphQLClient = new GraphQLClient('https://dev-nuwardrobe.pantheonsite.io/graphql');
+import { useEffect, useState } from "react";
 
-export default async function CartPage() {
-  const data = await graphQLClient.request(GET_CART);
-  console.log('Cart data:', data);
-  
-  // Debug output for server-side console
-  console.log('Cart isEmpty:', data?.cart?.isEmpty);
-  console.log('Cart items count:', data?.cart?.contents?.itemCount);
-  console.log('Cart items:', JSON.stringify(data?.cart?.contents?.nodes, null, 2));
-  
-  const cart = data?.cart;
-  const isEmpty = cart?.isEmpty;
-  const cartItems = cart?.contents?.nodes || [];
+export default function CartPage() {
+  const [cart, setCart] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [nonce, setNonce] = useState("");
+  const [error, setError] = useState("");
 
-  if (isEmpty) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-        <h1 className="text-3xl font-bold mb-6">Your Cart is Empty</h1>
-        <p className="mb-8">Looks like you haven't added any products to your cart yet.</p>
-        <Link href="/" className="bg-red-600 text-white px-6 py-3 rounded-md hover:bg-red-700 transition">
-          Continue Shopping
-        </Link>
-      </div>
-    );
-  }
+  // Fetch cart using local API which forwards Cart-Token
+  useEffect(() => {
+    const fetchCart = async () => {
+      setLoading(true);
+      try {
+        // Ensure session cookie exists
+        await fetch("/api/cart/session", { credentials: "include" });
+        const res = await fetch("/api/cart", { credentials: "include" });
+        const data = await res.json();
+        setCart(data);
+      } catch (err) {
+        setError("Failed to load cart");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCart();
+  }, []);
+
+  if (loading) return <p>Loading cart...</p>;
+  if (error) return <p className="text-red-600">{error}</p>;
+  if (!cart || !cart.items || cart.items.length === 0) return <p>Your cart is empty.</p>;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Your Cart</h1>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          {/* Cart Items */}
-          <div className="space-y-4">
-            {cartItems.map((item) => {
-              const product = item.product?.node;
-              const variation = item.variation?.node;
-              const displayName = variation ? `${product.name} - ${variation.name}` : product.name;
-              const price = variation ? variation.price : product.price;
-              const imageUrl = product.image?.sourceUrl || 'https://via.placeholder.com/150';
-              console.log('Item variation:', variation);
-              
-              return (
-                <div key={item.key} className="flex border rounded-lg p-4 gap-4">
-                  <div className="w-24 h-24 relative flex-shrink-0">
-                    <Image 
-                      src={imageUrl}
-                      alt={product.image?.altText || displayName}
-                      fill
-                      className="object-cover rounded"
-                    />
-                  </div>
-                  
-                  <div className="flex-grow">
-                    <h3 className="font-medium">{displayName}</h3>
-                    <p className="text-gray-600 text-sm">Quantity: {item.quantity}</p>
-                    <p className="font-medium mt-1">{item.subtotal}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        
-        <div className="lg:col-span-1">
-          {/* Order Summary */}
-          <div className="border rounded-lg p-6 sticky top-8">
-            <h2 className="text-xl font-bold mb-4">Order Summary</h2>
-            
-            <div className="space-y-2 mb-4">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>{cart.subtotal}</span>
-              </div>
-              {/* Add shipping, tax, etc. here if available */}
-            </div>
-            
-            <div className="border-t pt-4 mt-4">
-              <div className="flex justify-between font-bold">
-                <span>Total</span>
-                <span>{cart.total}</span>
-              </div>
-            </div>
-            
-            <button className="w-full bg-red-600 text-white px-6 py-3 rounded-md hover:bg-red-700 transition mt-6">
-              Proceed to Checkout
-            </button>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold mb-4">Your Cart</h1>
+      <ul className="space-y-4">
+        {cart.items.map((item) => (
+          <li key={item.key} className="border p-4 rounded">
+            <h2 className="text-xl font-semibold">{item.name}</h2>
+            <p>Quantity: {item.quantity}</p>
+            <p>Price: {item.totals.total}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-6">
+        <h2 className="text-xl font-bold">Total: {cart.totals.total}</h2>
       </div>
     </div>
-  )
+  );
 }
